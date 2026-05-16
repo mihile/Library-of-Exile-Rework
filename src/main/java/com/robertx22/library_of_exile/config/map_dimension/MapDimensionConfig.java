@@ -1,6 +1,7 @@
 package com.robertx22.library_of_exile.config.map_dimension;
 
 import com.robertx22.library_of_exile.components.PlayerDataCapability;
+import com.robertx22.library_of_exile.dimension.MapContentType;
 import com.robertx22.library_of_exile.dimension.MapDimensionInfo;
 import com.robertx22.library_of_exile.dimension.MapDimensions;
 import com.robertx22.library_of_exile.dimension.WipeDimensionFeature;
@@ -196,7 +197,7 @@ public class MapDimensionConfig {
         // todo does this need earlier?
         ApiForgeEvents.registerForgeEvent(ServerAboutToStartEvent.class, event -> {
             try {
-                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get()) {
+                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get() && info.contentType != MapContentType.PRIMARY_CONTENT) {
                     WipeDimensionFeature.OnStartResetMap(info, mapId);
                 }
             } catch (Exception e) {
@@ -206,7 +207,7 @@ public class MapDimensionConfig {
 
         ApiForgeEvents.registerForgeEvent(PlayerEvent.PlayerLoggedInEvent.class, event -> {
             try {
-                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get()) {
+                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get() && info.contentType != MapContentType.PRIMARY_CONTENT) {
                     var p = event.getEntity();
                     if (MapDimensions.isMap(p.level())) {
                         PlayerDataCapability.get(p).mapTeleports.teleportHome(p);
@@ -220,7 +221,7 @@ public class MapDimensionConfig {
 
         ApiForgeEvents.registerForgeEvent(ServerStartedEvent.class, event -> {
             try {
-                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get()) {
+                if (CONFIG.WIPE_DIMENSION_ON_LOAD.get() && info.contentType != MapContentType.PRIMARY_CONTENT) {
                     if (info.markDataForClear) {
                         info.clearMapDataOnFolderWipe(event.getServer());
                         info.markDataForClear = false;
