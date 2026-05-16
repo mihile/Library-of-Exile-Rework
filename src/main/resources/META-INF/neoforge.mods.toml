@@ -1,0 +1,33 @@
+modLoader = "javafml"
+loaderVersion = "${loader_version_range}"
+license = "All rights reserved"
+issueTrackerURL = "${mod_issues_link}"
+
+[[mods]]
+modId = "${mod_id}"
+version = "${mod_version}"
+displayName = "${mod_display_name}"
+displayURL = "${mod_website_link}"
+logoFile = "icon.png"
+credits = ""
+authors = "mcrobertx22"
+description = '''
+Library mod for Mine and Slash and mine and slash accessories.
+'''
+
+[[mixins]]
+config = "library_of_exile-mixins.json"
+
+[[dependencies.library_of_exile]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge_version},)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.library_of_exile]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft_version},)"
+ordering = "NONE"
+side = "BOTH"
