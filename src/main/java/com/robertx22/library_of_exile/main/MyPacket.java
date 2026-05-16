@@ -3,7 +3,6 @@ package com.robertx22.library_of_exile.main;
 import com.robertx22.library_of_exile.packets.ExilePacketContext;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
@@ -24,7 +23,7 @@ public abstract class MyPacket<T> {
 
         MyPacket<T> data = newInstance();
         try {
-            this.buf = buf;
+            data.buf = buf;
 
             data.loadFromData(buf);
         } catch (Exception e) {
@@ -35,25 +34,12 @@ public abstract class MyPacket<T> {
 
     }
 
-    public void handle(Supplier<NetworkEvent.Context> ctx) {
-
-        ctx.get()
-                .enqueueWork(
-                        () -> {
-                            try {
-                                try {
-                                    onReceived(new ExilePacketContext(ctx.get()));
-                                } catch (Exception e) {
-                                    e.printStackTrace();
-                                }
-                            } finally {
-                                if (buf != null) {
-                                    buf.release();
-                                }
-                            }
-                        });
-
-        ctx.get().setPacketHandled(true);
+    public void handle(Supplier<Object> ctx) {
+        try {
+            onReceived(new ExilePacketContext(ctx.get()));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 }

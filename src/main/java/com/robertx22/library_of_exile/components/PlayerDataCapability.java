@@ -7,27 +7,31 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.util.LazyOptional;
+import com.robertx22.library_of_exile.compat.capability.Capability;
+import com.robertx22.library_of_exile.compat.capability.CapabilityManager;
+import com.robertx22.library_of_exile.compat.capability.CapabilityToken;
+import com.robertx22.library_of_exile.compat.capability.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class PlayerDataCapability implements ICap {
 
 
-    public static final ResourceLocation RESOURCE = new ResourceLocation(Ref.MODID, "player");
+    public static final ResourceLocation RESOURCE = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "player");
     public static Capability<PlayerDataCapability> INSTANCE = CapabilityManager.get(new CapabilityToken<>() {
     });
 
     public static PlayerDataCapability get(Player p) {
-        return p.getCapability(INSTANCE).orElse(null);
+        return p.getData(com.robertx22.library_of_exile.main.ExileLibEntries.PLAYER_DATA.get()).init(p);
+    }
+
+    public PlayerDataCapability init(Player p) {
+        this.player = p;
+        return this;
     }
 
     transient final LazyOptional<PlayerDataCapability> supp = LazyOptional.of(() -> this);
 
-    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == INSTANCE) {
             return supp.cast();
@@ -41,6 +45,9 @@ public class PlayerDataCapability implements ICap {
     transient Player player;
 
     public SavedPlayerMapTeleports mapTeleports = new SavedPlayerMapTeleports();
+
+    public PlayerDataCapability() {
+    }
 
     public PlayerDataCapability(Player player) {
         this.player = player;

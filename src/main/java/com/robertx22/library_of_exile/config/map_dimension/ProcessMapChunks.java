@@ -55,7 +55,7 @@ public class ProcessMapChunks {
 
             if (c instanceof LevelChunk chunk) {
                 //var chunkdata = Load.chunkData(chunk);
-                var cap = chunk.getCapability(LibChunkCap.INSTANCE).orElse(new LibChunkCap(chunk));
+                var cap = LibChunkCap.get(chunk);
 
                 if (!cap.mapGenData.generatedData(info.structure)) {
                     cap.mapGenData.setGeneratedData(info.structure);
@@ -82,14 +82,13 @@ public class ProcessMapChunks {
 
         CompoundTag data = new CompoundTag();
 
-        chunk.getCapability(LibChunkCap.INSTANCE).ifPresent(x -> {
-            if (!x.mapGenData.mapBlocks.isEmpty()) {
-                for (BlockData block : x.mapGenData.mapBlocks.getOrDefault(type, Arrays.asList())) {
-                    generateSingleData(level, chunk, type, block.getPos(), data, block.data);
-                }
+        var x = LibChunkCap.get(chunk);
+        if (!x.mapGenData.mapBlocks.isEmpty()) {
+            for (BlockData block : x.mapGenData.mapBlocks.getOrDefault(type, Arrays.asList())) {
+                generateSingleData(level, chunk, type, block.getPos(), data, block.data);
             }
-            x.mapGenData.mapBlocks.put(type, new ArrayList<>());
-        });
+        }
+        x.mapGenData.mapBlocks.put(type, new ArrayList<>());
 
     }
 
@@ -97,10 +96,10 @@ public class ProcessMapChunks {
 
         var nbt = new CompoundTag();
 
-        chunk.getCapability(LibChunkCap.INSTANCE).ifPresent(x -> {
-            for (BlockPos tilePos : chunk.getBlockEntitiesPos()) {
-                BlockEntity tile = level.getBlockEntity(tilePos);
-                var text = getDataString(tile);
+        var x = LibChunkCap.get(chunk);
+        for (BlockPos tilePos : chunk.getBlockEntitiesPos()) {
+            BlockEntity tile = level.getBlockEntity(tilePos);
+            var text = getDataString(tile);
 
                 if (!text.isEmpty()) {
 
@@ -120,8 +119,7 @@ public class ProcessMapChunks {
 
                     level.removeBlock(tilePos, false);
                 }
-            }
-        });
+        }
     }
 
     public static void generateSingleData(Level level, LevelChunk chunk, ChunkProcessType type, BlockPos tilePos, CompoundTag data, String text) {
@@ -181,7 +179,7 @@ public class ProcessMapChunks {
         // todo first convert to invis data blocks
 
         if (be instanceof StructureBlockEntity struc) {
-            CompoundTag nbt = struc.saveWithoutMetadata();
+            CompoundTag nbt = struc.saveWithoutMetadata(struc.getLevel().registryAccess());
             return nbt.getString("metadata");
         }
         if (be instanceof CommandBlockEntity cb) {

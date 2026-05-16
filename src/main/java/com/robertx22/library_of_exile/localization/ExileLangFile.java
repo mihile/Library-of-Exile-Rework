@@ -7,8 +7,8 @@ import com.robertx22.library_of_exile.tags.tag_types.RegistryTag;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.fml.loading.FMLPaths;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.fml.loading.FMLPaths;
+import net.minecraft.core.registries.BuiltInRegistries;
 import org.apache.commons.lang3.StringEscapeUtils;
 
 import java.io.File;
@@ -26,17 +26,17 @@ public class ExileLangFile {
 
         List<ITranslated> gathered = new ArrayList<>();
 
-        for (Item item : ForgeRegistries.ITEMS) {
+        for (Item item : BuiltInRegistries.ITEM) {
             if (item instanceof ITranslated tra) {
                 gathered.add(tra);
             }
         }
-        for (Block item : ForgeRegistries.BLOCKS) {
+        for (Block item : BuiltInRegistries.BLOCK) {
             if (item instanceof ITranslated tra) {
                 gathered.add(tra);
             }
         }
-        for (MobEffect item : ForgeRegistries.MOB_EFFECTS) {
+        for (MobEffect item : BuiltInRegistries.MOB_EFFECT) {
             if (item instanceof ITranslated tra) {
                 gathered.add(tra);
             }

@@ -25,22 +25,22 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.common.ForgeConfigSpec;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.EntityMobGriefingEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDestroyBlockEvent;
-import net.minecraftforge.event.entity.living.MobSpawnEvent;
-import net.minecraftforge.event.entity.player.FillBucketEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.event.level.BlockEvent;
-import net.minecraftforge.event.level.ExplosionEvent;
-import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.fml.ModLoadingContext;
-import net.minecraftforge.fml.config.ModConfig;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.neoforged.neoforge.event.entity.EntityMobGriefingEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDestroyBlockEvent;
+import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.neoforged.neoforge.event.level.BlockEvent;
+import net.neoforged.neoforge.event.level.ExplosionEvent;
+import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.ModList;
+import net.neoforged.fml.ModLoadingContext;
+import net.neoforged.fml.config.ModConfig;
 import org.apache.commons.lang3.tuple.Pair;
 
 import java.util.Arrays;
@@ -49,21 +49,21 @@ import java.util.List;
 public class MapDimensionConfig {
 
 
-    public ForgeConfigSpec.ConfigValue<String> ALLOWED_BLOCK_BREAK_TAG;
-    public ForgeConfigSpec.ConfigValue<String> DISABLED_BLOCK_INTERACT_TAG;
-    public ForgeConfigSpec.ConfigValue<String> BANNED_ITEMS_TAG;
-    public ForgeConfigSpec.ConfigValue<String> ENVIRO_DMG_TAG;
-    public ForgeConfigSpec.ConfigValue<String> DEFAULT_DATA_BLOCK;
+    public ModConfigSpec.ConfigValue<String> ALLOWED_BLOCK_BREAK_TAG;
+    public ModConfigSpec.ConfigValue<String> DISABLED_BLOCK_INTERACT_TAG;
+    public ModConfigSpec.ConfigValue<String> BANNED_ITEMS_TAG;
+    public ModConfigSpec.ConfigValue<String> ENVIRO_DMG_TAG;
+    public ModConfigSpec.ConfigValue<String> DEFAULT_DATA_BLOCK;
 
-    public ForgeConfigSpec.IntValue CHUNK_PROCESS_RADIUS;
-    public ForgeConfigSpec.IntValue CHUNK_SPAWN_RADIUS;
-    public ForgeConfigSpec.BooleanValue DESPAWN_INCORRECT_MOBS;
-    public ForgeConfigSpec.BooleanValue DISABLE_WORLDBORDER_OVERRIDE;
-    public ForgeConfigSpec.BooleanValue DIMENSION_MOBS_ENVIRO_IMMUNITY;
-    public ForgeConfigSpec.BooleanValue WIPE_DIMENSION_ON_LOAD;
+    public ModConfigSpec.IntValue CHUNK_PROCESS_RADIUS;
+    public ModConfigSpec.IntValue CHUNK_SPAWN_RADIUS;
+    public ModConfigSpec.BooleanValue DESPAWN_INCORRECT_MOBS;
+    public ModConfigSpec.BooleanValue DISABLE_WORLDBORDER_OVERRIDE;
+    public ModConfigSpec.BooleanValue DIMENSION_MOBS_ENVIRO_IMMUNITY;
+    public ModConfigSpec.BooleanValue WIPE_DIMENSION_ON_LOAD;
 
 
-    MapDimensionConfig(ForgeConfigSpec.Builder b, MapDimensionConfigDefaults opt, String id) {
+    MapDimensionConfig(ModConfigSpec.Builder b, MapDimensionConfigDefaults opt, String id) {
         b.comment("Map Dimension Config, Note: These configs are ONLY for this dimension!")
                 .push(id);
 
@@ -121,17 +121,17 @@ public class MapDimensionConfig {
         b.pop();
     }
 
-    public LazyClass<TagKey<Block>> LAZY_ALLOWED_BLOCKS = new LazyClass<>(() -> BlockTags.create(new ResourceLocation(ALLOWED_BLOCK_BREAK_TAG.get())));
-    public LazyClass<TagKey<Block>> LAZY_BLOCKED_INTERACT_BLOCKS = new LazyClass<>(() -> BlockTags.create(new ResourceLocation(DISABLED_BLOCK_INTERACT_TAG.get())));
-    public LazyClass<TagKey<Item>> LAZY_BANNED_ITEMS = new LazyClass<>(() -> ItemTags.create(new ResourceLocation(BANNED_ITEMS_TAG.get())));
-    public LazyClass<TagKey<DamageType>> LAZY_ENVIRO_TAG = new LazyClass<>(() -> create(new ResourceLocation(ENVIRO_DMG_TAG.get())));
+    public LazyClass<TagKey<Block>> LAZY_ALLOWED_BLOCKS = new LazyClass<>(() -> BlockTags.create(ResourceLocation.parse(ALLOWED_BLOCK_BREAK_TAG.get())));
+    public LazyClass<TagKey<Block>> LAZY_BLOCKED_INTERACT_BLOCKS = new LazyClass<>(() -> BlockTags.create(ResourceLocation.parse(DISABLED_BLOCK_INTERACT_TAG.get())));
+    public LazyClass<TagKey<Item>> LAZY_BANNED_ITEMS = new LazyClass<>(() -> ItemTags.create(ResourceLocation.parse(BANNED_ITEMS_TAG.get())));
+    public LazyClass<TagKey<DamageType>> LAZY_ENVIRO_TAG = new LazyClass<>(() -> create(ResourceLocation.parse(ENVIRO_DMG_TAG.get())));
 
     private static TagKey<DamageType> create(ResourceLocation pName) {
         return TagKey.create(Registries.DAMAGE_TYPE, pName);
     }
 
     static boolean isDimension(ResourceLocation id, Level level) {
-        return level.dimensionTypeId().location().equals(id);
+        return level.dimension().location().equals(id);
     }
 
     static boolean tryGiveLeeWay(Entity en) {
@@ -147,11 +147,17 @@ public class MapDimensionConfig {
     public static MapDimensionConfig register(MapDimensionInfo info, MapDimensionConfigDefaults opt) {
         ResourceLocation mapId = info.dimensionId;
 
-        final Pair<MapDimensionConfig, ForgeConfigSpec> specPair = new ForgeConfigSpec.Builder().configure(b -> new MapDimensionConfig(b, opt, mapId.toString()));
+        final Pair<MapDimensionConfig, ModConfigSpec> specPair = new ModConfigSpec.Builder().configure(b -> new MapDimensionConfig(b, opt, mapId.toString()));
         var SPEC = specPair.getRight();
         var CONFIG = specPair.getLeft();
 
-        ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, SPEC, CommonInit.defaultConfigName(ModConfig.Type.SERVER, mapId.getNamespace() + "_dimension"));
+        ModContainer container = CommonInit.MOD_CONTAINER;
+        if (container == null) {
+            container = ModList.get().getModContainerById(mapId.getNamespace()).orElse(null);
+        }
+        if (container != null) {
+            container.registerConfig(ModConfig.Type.SERVER, SPEC, CommonInit.defaultConfigName(ModConfig.Type.SERVER, mapId.getNamespace() + "_dimension"));
+        }
 
 
         ApiForgeEvents.registerForgeEvent(PlayerInteractEvent.RightClickItem.class, event -> {
@@ -258,22 +264,6 @@ public class MapDimensionConfig {
             }
         });
 
-        ApiForgeEvents.registerForgeEvent(FillBucketEvent.class, event -> {
-            try {
-                Player p = event.getEntity();
-
-                if (!isDimension(mapId, event.getEntity().level()) || !MapDimensions.isMap(event.getEntity().level())) {
-                    return;
-                }
-                if (tryGiveLeeWay(p)) {
-                    event.setCanceled(true);
-                }
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
-
         ApiForgeEvents.registerForgeEvent(ExplosionEvent.Detonate.class, event -> {
             try {
                 if (!isDimension(mapId, event.getLevel()) || !MapDimensions.isMap(event.getLevel())) {
@@ -292,7 +282,7 @@ public class MapDimensionConfig {
                     return;
                 }
                 // we don't want explosions in maps
-                event.setResult(Event.Result.DENY);
+                event.setCanGrief(false);
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -317,9 +307,9 @@ public class MapDimensionConfig {
             }
         });
 
-        ApiForgeEvents.registerForgeEvent(TickEvent.PlayerTickEvent.class, event ->
+        ApiForgeEvents.registerForgeEvent(PlayerTickEvent.Post.class, event ->
         {
-            Player p = event.player;
+            Player p = event.getEntity();
 
             if (p.tickCount % 20 != 0) {
                 return;
@@ -327,7 +317,7 @@ public class MapDimensionConfig {
             if (p.tickCount < 20) {
                 return;
             }
-            if (p.level().isClientSide || event.phase != TickEvent.Phase.END) {
+            if (p.level().isClientSide) {
                 return;
             }
             if (!isDimension(mapId, p.level()) || !MapDimensions.isMap(p.level())) {
@@ -365,7 +355,7 @@ public class MapDimensionConfig {
                 var type = event.getSpawnType();
 
                 if (blockedSpawnTypes.contains(type)) {
-                    event.setResult(Event.Result.DENY);
+                    event.setResult(MobSpawnEvent.SpawnPlacementCheck.Result.FAIL);
                 }
             } catch (Exception e) {
                 e.printStackTrace();
@@ -386,30 +376,6 @@ public class MapDimensionConfig {
         )
 
          */
-
-        ApiForgeEvents.registerForgeEvent(LivingAttackEvent.class, event -> {
-            try {
-                var en = event.getEntity();
-
-                if (!isDimension(mapId, event.getEntity().level()) || !MapDimensions.isMap(event.getEntity().level())) {
-                    return;
-                }
-                if (en instanceof Player) {
-                    return;
-                }
-
-                if (CONFIG.DIMENSION_MOBS_ENVIRO_IMMUNITY.get()) {
-                    if (event.getSource().getEntity() instanceof LivingEntity == false) {
-                        if (event.getSource().is(CONFIG.LAZY_ENVIRO_TAG.get())) {
-                            event.setCanceled(true);
-
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        });
 
         return CONFIG;
     }

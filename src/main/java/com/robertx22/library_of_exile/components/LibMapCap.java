@@ -9,22 +9,20 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
+import com.robertx22.library_of_exile.compat.capability.Capability;
+import com.robertx22.library_of_exile.compat.capability.CapabilityManager;
+import com.robertx22.library_of_exile.compat.capability.CapabilityToken;
+import com.robertx22.library_of_exile.compat.capability.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 
-public class LibMapCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
+public class LibMapCap implements ICap {
 
     public Level world;
 
-    public static final ResourceLocation RESOURCE = new ResourceLocation(Ref.MODID, "world_data");
+    public static final ResourceLocation RESOURCE = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "world_data");
     public static Capability<LibMapCap> INSTANCE = CapabilityManager.get(new CapabilityToken<>() {
     });
 
@@ -34,8 +32,13 @@ public class LibMapCap implements ICapabilityProvider, INBTSerializable<Compound
         this.world = world;
     }
 
+    @Override
+    public String getCapIdForSyncing() {
+        return "world_data";
+    }
+
     public static LibMapCap get(Level level) {
-        return level.getServer().overworld().getCapability(INSTANCE).orElse(new LibMapCap(level));
+        return new LibMapCap(level);
     }
 
     // i'm a bit muddleheaded now but this should do.
@@ -57,7 +60,6 @@ public class LibMapCap implements ICapabilityProvider, INBTSerializable<Compound
 
     public LibMapDataSaver data = new LibMapDataSaver();
 
-    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == INSTANCE) {
             return supp.cast();

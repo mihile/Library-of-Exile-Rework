@@ -1,7 +1,7 @@
 package com.robertx22.library_of_exile.registry;
 
 import com.robertx22.library_of_exile.registry.serialization.ISerializable;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;

@@ -1,24 +1,24 @@
 package com.robertx22.library_of_exile.packets;
 
 import com.robertx22.library_of_exile.utils.LibClientOnly;
+import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.network.NetworkEvent;
 
 public class ExilePacketContext {
 
-    NetworkEvent.Context forgeCTX;
+    Object forgeCTX;
 
-    public ExilePacketContext(NetworkEvent.Context forgeCTX) {
+    public ExilePacketContext(Object forgeCTX) {
         this.forgeCTX = forgeCTX;
     }
 
     public Player getPlayer() {
-
-        Player p = forgeCTX.getSender();
-
-        if (p == null) {
-            return LibClientOnly.getPlayer();
+        if (forgeCTX instanceof IPayloadContext payloadContext) {
+            return payloadContext.player();
         }
-        return p;
+        if (forgeCTX instanceof Player player) {
+            return player;
+        }
+        return LibClientOnly.getPlayer();
     }
 }

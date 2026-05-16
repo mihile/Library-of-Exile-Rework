@@ -2,7 +2,6 @@ package com.robertx22.library_of_exile.dimension;
 
 import com.robertx22.library_of_exile.components.PlayerDataCapability;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -17,7 +16,7 @@ public class DefaultTeleportBackBlock extends Block {
     }
 
     @Override
-    public InteractionResult use(BlockState pState, Level world, BlockPos pPos, Player p, InteractionHand pHand, BlockHitResult pHit) {
+    protected InteractionResult useWithoutItem(BlockState pState, Level world, BlockPos pPos, Player p, BlockHitResult pHit) {
 
         if (!world.isClientSide) {
             if (p.isCrouching()) {

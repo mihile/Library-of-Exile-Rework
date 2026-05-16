@@ -13,19 +13,25 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 public class ChestGenLootMixin {
 
     public static void onLootGen(Container inventory, LootParams context) {
-
+        com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: onLootGen called!");
         try {
-            if (context.hasParam(LootContextParams.THIS_ENTITY)
-                    && context.hasParam(LootContextParams.ORIGIN) && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player) {
+            boolean hasEntity = context.hasParam(LootContextParams.THIS_ENTITY);
+            boolean hasOrigin = context.hasParam(LootContextParams.ORIGIN);
+            
+            com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: hasEntity=" + hasEntity + ", hasOrigin=" + hasOrigin);
 
+            if (hasEntity && hasOrigin && context.getParamOrNull(LootContextParams.THIS_ENTITY) instanceof Player player) {
+                com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: Found player " + player.getName().getString());
                 BlockEntity chest = null;
                 var p = context.getParamOrNull(LootContextParams.ORIGIN);
 
-                BlockPos pos = new BlockPos((int) (p.x - 0.5), (int) (p.y - 0.5), (int) (p.z - 0.5));
+                BlockPos pos = BlockPos.containing(p);
+                com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: Origin pos=" + pos);
 
                 Level world = player.level();
 
                 if (world == null) {
+                    com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: world is null!");
                     return;
                 }
                 if (inventory instanceof BlockEntity) {
@@ -33,30 +39,21 @@ public class ChestGenLootMixin {
                 }
                 if (chest == null) {
                     chest = world.getBlockEntity(pos);
-
-                    // this fixes lootr incompatibility because they offset the position with a center, but maybe abusable?
-                    int radius = 1;
-                    for (int x = -radius; x < radius; x++) {
-                        for (int y = -radius; y < radius; y++) {
-                            for (int z = -radius; z < radius; z++) {
-                                if (chest == null) {
-                                    chest = world.getBlockEntity(pos.offset(x, y, z));
-                                    if (chest != null) {
-                                        pos = pos.offset(x, y, z);
-                                    }
-                                }
-                            }
-                        }
-                    }
+                    com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: chest lookup by pos=" + (chest != null));
                 }
 
                 if (chest instanceof RandomizableContainerBlockEntity) {
+                    com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: Chest is RandomizableContainerBlockEntity, calling ON_CHEST_LOOTED");
                     ExileEvents.ON_CHEST_LOOTED.callEvents(new ExileEvents.OnChestLooted(player, context, inventory, pos));
+                } else {
+                    com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: Chest is NOT RandomizableContainerBlockEntity! class=" + (chest != null ? chest.getClass().getName() : "null"));
                 }
 
+            } else {
+                com.robertx22.library_of_exile.main.ExileLog.get().log("ChestGenLootMixin: Conditions not met. hasEntity=" + hasEntity + ", hasOrigin=" + hasOrigin + ", entity=" + context.getParamOrNull(LootContextParams.THIS_ENTITY));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            com.robertx22.library_of_exile.main.ExileLog.get().warn("ChestGenLootMixin Error", e);
         }
     }
 

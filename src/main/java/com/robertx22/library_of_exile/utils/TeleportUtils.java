@@ -23,19 +23,23 @@ public class TeleportUtils {
         teleport(player, pos, VanillaUTIL.REGISTRY.dimensionTypes(player.level()).getKey(dimension));
     }
 
-    public static void teleport(ServerPlayer player, BlockPos pos, ResourceLocation dimension) {
+    public static void teleport(ServerPlayer player, double x, double y, double z, ResourceLocation dimension) {
         try {
             // todo is the gameprofile/uuid name correct?
-            String command = "/execute in " + dimension.toString() + " run tp " + player.getStringUUID() +
-                    " " + pos.getX() + " " + pos.getY() + " " + pos.getZ();
+            String command = "execute in " + dimension.toString() + " run tp " + player.getStringUUID() +
+                    " " + x + " " + y + " " + z;
 
-            PlayerDataCapability.get(player).delayedTeleportData = new DelayedTeleportData(command, 2, SavedTeleportPos.from(dimension, pos));
+            //PlayerDataCapability.get(player).delayedTeleportData = new DelayedTeleportData(command, 2, SavedTeleportPos.from(dimension, pos));
 
-            //CommandUtils.execute(player, command);
+            CommandUtils.execute(player, command);
 
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    public static void teleport(ServerPlayer player, BlockPos pos, ResourceLocation dimension) {
+        teleport(player, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, dimension);
     }
 
     public static BlockPos getSpawnTeleportPos(MapStructure<?> structure, BlockPos startAt) {

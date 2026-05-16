@@ -9,21 +9,21 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.util.LazyOptional;
+import com.robertx22.library_of_exile.compat.capability.Capability;
+import com.robertx22.library_of_exile.compat.capability.CapabilityManager;
+import com.robertx22.library_of_exile.compat.capability.CapabilityToken;
+import com.robertx22.library_of_exile.compat.capability.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class EntityInfoComponent {
 
-    public static final ResourceLocation RESOURCE = new ResourceLocation(Ref.MODID, "entity_info");
+    public static final ResourceLocation RESOURCE = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "entity_info");
     public static Capability<DefaultImpl> INSTANCE = CapabilityManager.get(new CapabilityToken<>() {
     });
 
     public static IEntityInfo get(LivingEntity entity) {
-        return entity.getCapability(INSTANCE).orElse(new EntityInfoComponent.DefaultImpl(entity));
+        return entity.getData(com.robertx22.library_of_exile.main.ExileLibEntries.ENTITY_INFO.get()).init(entity);
     }
 
 
@@ -55,7 +55,6 @@ public class EntityInfoComponent {
 
         final LazyOptional<DefaultImpl> supp = LazyOptional.of(() -> this);
 
-        @Override
         public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
             if (cap == INSTANCE) {
                 return supp.cast();
@@ -72,8 +71,16 @@ public class EntityInfoComponent {
 
         public LivingEntity owner;
 
+        public DefaultImpl() {
+        }
+
         public DefaultImpl(LivingEntity en) {
             this.owner = en;
+        }
+
+        public DefaultImpl init(LivingEntity en) {
+            this.owner = en;
+            return this;
         }
 
         @Override

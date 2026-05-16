@@ -5,8 +5,8 @@ import com.robertx22.library_of_exile.main.LibWords;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Arrays;
 
@@ -17,7 +17,7 @@ public class IdentifiableItemsClient {
         ApiForgeEvents.registerForgeEvent(ItemTooltipEvent.class, event -> {
             try {
                 ItemStack stack = event.getItemStack();
-                var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 
                 if (IdentifiableItems.map.containsKey(id)) {
                     if (IdentifiableItems.map.get(id).isUnidentified(stack)) {

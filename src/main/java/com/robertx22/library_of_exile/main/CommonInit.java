@@ -1,6 +1,7 @@
 package com.robertx22.library_of_exile.main;
 
 import com.robertx22.library_of_exile.components.OnMobDamaged;
+import com.robertx22.library_of_exile.compat.SimpleChannel;
 import com.robertx22.library_of_exile.database.affix.base.MobAffixEvents;
 import com.robertx22.library_of_exile.events.ExileLibEvents;
 import com.robertx22.library_of_exile.events.base.ExileEvents;
@@ -27,23 +28,23 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.OnDatapackSyncEvent;
-import net.minecraftforge.event.RegisterCommandsEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.DistExecutor;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.InterModProcessEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.OnDatapackSyncEvent;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.neoforged.fml.event.lifecycle.InterModProcessEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.Locale;
 import java.util.concurrent.locks.Lock;
@@ -54,18 +55,27 @@ public class CommonInit {
 
     public static boolean RUN_DEV_TOOLS = false;
 
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Ref.MODID);
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, Ref.MODID);
-    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES, Ref.MODID);
+    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(BuiltInRegistries.ITEM, Ref.MODID);
+    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(BuiltInRegistries.BLOCK, Ref.MODID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Ref.MODID);
     public static final DeferredRegister<CreativeModeTab> CREATIVE_TAB = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Ref.MODID);
+    public static final DeferredRegister<net.neoforged.neoforge.attachment.AttachmentType<?>> ATTACHMENT_TYPES = DeferredRegister.create(net.neoforged.neoforge.registries.NeoForgeRegistries.ATTACHMENT_TYPES, Ref.MODID);
+
+    public static final java.util.function.Supplier<net.neoforged.neoforge.attachment.AttachmentType<com.robertx22.library_of_exile.components.EntityInfoComponent.DefaultImpl>> ENTITY_INFO =
+            ATTACHMENT_TYPES.register("entity_info",
+                    () -> net.neoforged.neoforge.attachment.AttachmentType.serializable((java.util.function.Supplier<com.robertx22.library_of_exile.components.EntityInfoComponent.DefaultImpl>) () -> new com.robertx22.library_of_exile.components.EntityInfoComponent.DefaultImpl()).build());
+
+    public static IEventBus MOD_BUS;
+    public static ModContainer MOD_CONTAINER;
 
 
     public static void initDeferred() {
-        final IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+        final IEventBus bus = MOD_BUS;
         ITEMS.register(bus);
         CREATIVE_TAB.register(bus);
         BLOCKS.register(bus);
         BLOCK_ENTITIES.register(bus);
+        ATTACHMENT_TYPES.register(bus);
 
         CREATIVE_TAB.register("tab", () -> new CreativeModeTab.Builder(CreativeModeTab.Row.TOP, 2)
                 .icon(() -> Orbs.INSTANCE.LEGENDARY_TOOL_ENCHANT.getItem().getDefaultInstance())
@@ -87,8 +97,9 @@ public class CommonInit {
     }
 
 
-    public CommonInit() {
-        final IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
+    public CommonInit(IEventBus bus, ModContainer modContainer) {
+        MOD_BUS = bus;
+        MOD_CONTAINER = modContainer;
         OrderedModConstructor.register(new LibModConstructor(Ref.MODID), bus);
 
         OrbsOfCraftingMain.init(bus);
@@ -108,10 +119,11 @@ public class CommonInit {
 
         bus.addListener(this::commonSetupEvent);
         bus.addListener(this::interMod);
+        bus.addListener(SimpleChannel::registerPayloadHandlers);
 
-        DistExecutor.runWhenOn(Dist.CLIENT, () -> () -> {
+        if (FMLEnvironment.dist == Dist.CLIENT) {
             bus.addListener(this::clientSetup);
-        });
+        }
 
         ApiForgeEvents.register();
 

@@ -4,8 +4,8 @@ import com.google.common.base.Preconditions;
 import com.robertx22.library_of_exile.main.ExileLog;
 import com.robertx22.library_of_exile.registry.loaders.BaseDataPackLoader;
 import com.robertx22.library_of_exile.registry.serialization.ISerializable;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.fml.ModList;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.fml.ModList;
 
 import java.util.*;
 import java.util.stream.Collectors;

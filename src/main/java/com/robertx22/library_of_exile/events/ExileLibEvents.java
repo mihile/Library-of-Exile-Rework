@@ -11,8 +11,8 @@ import net.minecraft.network.chat.HoverEvent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 import java.util.LinkedHashSet;
 import java.util.Map;
@@ -95,11 +95,11 @@ public class ExileLibEvents {
             }
         });
 
-        ApiForgeEvents.registerForgeEvent(TickEvent.PlayerTickEvent.class, event ->
+        ApiForgeEvents.registerForgeEvent(PlayerTickEvent.Post.class, event ->
         {
-            Player p = event.player;
+            Player p = event.getEntity();
 
-            if (p.level().isClientSide || event.phase != TickEvent.Phase.END) {
+            if (p.level().isClientSide) {
                 return;
             }
             if (!p.isAlive() || p.tickCount < 10) {

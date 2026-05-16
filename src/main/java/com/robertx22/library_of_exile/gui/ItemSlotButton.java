@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 
@@ -18,9 +20,9 @@ public class ItemSlotButton extends ImageButton {
     public static int xSize = 16;
     public static int ySize = 16;
 
-    static ResourceLocation buttonLoc = new ResourceLocation(Ref.MODID, "");
+    static ResourceLocation buttonLoc = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "textures/gui/empty_slot.png");
 
-    static ResourceLocation fancyBorderLoc = new ResourceLocation(Ref.MODID, "textures/gui/pretty_icon_border.png");
+    static ResourceLocation fancyBorderLoc = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "textures/gui/pretty_icon_border.png");
     static int FX = 20;
     static int FY = 20;
     ItemStack stack;
@@ -36,18 +38,18 @@ public class ItemSlotButton extends ImageButton {
     }
 
     public ItemSlotButton(ItemStack stack, int xPos, int yPos, Button.OnPress onclick) {
-        super(xPos + 1, yPos + 1, xSize, ySize, 0, 0, ySize + 1, buttonLoc, onclick);
+        super(xPos + 1, yPos + 1, xSize, ySize, new WidgetSprites(buttonLoc, buttonLoc), onclick);
         this.stack = stack;
     }
 
     @Override
-    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
         // todo would this work?
-        setTooltip(Tooltip.create(TextUTIL.mergeList(stack.getTooltipLines(mc.player, TooltipFlag.NORMAL))));
+        setTooltip(Tooltip.create(TextUTIL.mergeList(stack.getTooltipLines(Item.TooltipContext.EMPTY, mc.player, TooltipFlag.NORMAL))));
 
         RenderUtils.renderStack(pGuiGraphics, stack, this.getX(), this.getY());
 
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
     /*

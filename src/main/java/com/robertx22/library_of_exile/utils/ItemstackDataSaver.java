@@ -1,8 +1,10 @@
 package com.robertx22.library_of_exile.utils;
 
 import com.robertx22.library_of_exile.registry.IGUID;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
 
 import java.util.function.Supplier;
 
@@ -35,8 +37,7 @@ public class ItemstackDataSaver<T> implements IGUID {
     }
 
     public boolean has(ItemStack stack) {
-        return stack != null && stack.hasTag() && stack.getTag()
-                .contains(id);
+        return stack != null && stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains(id);
     }
 
     public T loadFrom(ItemStack stack) {
@@ -44,11 +45,12 @@ public class ItemstackDataSaver<T> implements IGUID {
         if (stack == null) {
             return null;
         }
-        if (!stack.hasTag()) {
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        if (tag.isEmpty()) {
             return null;
         }
 
-        T object = LoadSave.Load(clazz, constructor.get(), stack.getTag(), id);
+        T object = LoadSave.Load(clazz, constructor.get(), tag, id);
 
         return object;
 
@@ -63,11 +65,10 @@ public class ItemstackDataSaver<T> implements IGUID {
             return;
         }
 
-        if (!stack.hasTag()) {
-            stack.setTag(new CompoundTag());
-        }
+        CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (object != null) {
-            LoadSave.Save(object, stack.getTag(), id);
+            LoadSave.Save(object, tag, id);
+            stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
         }
 
     }

@@ -34,7 +34,7 @@ public class SavedPlayerMapTeleports {
 
     // teleports to maps
     public void entranceTeleportLogic(Player p, ResourceLocation to, BlockPos topos) {
-        ResourceLocation from = p.level().dimensionTypeId().location();
+        ResourceLocation from = p.level().dimension().location();
         teleportToMap(p, from, to, topos);
     }
 
@@ -42,7 +42,7 @@ public class SavedPlayerMapTeleports {
     // points are deleted when used or when you teleport from home again
     public void exitTeleportLogic(Player p) {
 
-        ResourceLocation from = p.level().dimensionTypeId().location();
+        ResourceLocation from = p.level().dimension().location();
 
         boolean fromMap = MapDimensions.isMap(from);
 
@@ -61,11 +61,12 @@ public class SavedPlayerMapTeleports {
         if (p.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dim)) == null) {
             dim = p.getServer().overworld().dimension().location();
         }
-        teleport(p, dim, home.getPos());
+        TeleportUtils.teleport((ServerPlayer) p, home.getX(), home.getY(), home.getZ(), dim);
     }
 
     public void teleportToLast(Player p) {
-        teleport(p, getLast().getDimensionId(), getLast().getPos());
+        var last = getLast();
+        TeleportUtils.teleport((ServerPlayer) p, last.getX(), last.getY(), last.getZ(), last.getDimensionId());
         deleteLast();
     }
 

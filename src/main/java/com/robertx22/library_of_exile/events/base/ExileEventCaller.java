@@ -17,7 +17,14 @@ public class ExileEventCaller<T extends ExileEvent> {
     Lock lock = new ReentrantLock();
 
     public T callEvents(T event) {
-        events.forEach(x -> {
+        List<EventConsumer<T>> copy;
+        lock.lock();
+        try {
+            copy = new ArrayList<>(events);
+        } finally {
+            lock.unlock();
+        }
+        copy.forEach(x -> {
             if (!event.canceled) {
                 try {
                     x.accept(event);

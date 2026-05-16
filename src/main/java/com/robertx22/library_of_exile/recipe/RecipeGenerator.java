@@ -5,16 +5,14 @@ import com.google.gson.GsonBuilder;
 import com.robertx22.library_of_exile.main.ExileLog;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
-import net.minecraft.data.recipes.FinishedRecipe;
 import net.minecraft.data.recipes.RecipeBuilder;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public class RecipeGenerator {
@@ -63,41 +61,6 @@ public class RecipeGenerator {
 
 
     public static void generateAll(CachedOutput cache, String modid) {
-
-        Path path = getBasePath();
-
-        generate(modid, x -> {
-            Path target = movePath(resolve(path, modid, x.getId().getPath()));
-            DataProvider.saveStable(cache, x.serializeRecipe(), target);
-        });
-
-        generateC(modid, x -> {
-            Path target = movePath(resolve(path, modid, x.getId().getPath()));
-            DataProvider.saveStable(cache, x.serializeRecipe(), target);
-        });
     }
-
-    private static void generateC(String modid, Consumer<FinishedRecipe> consumer) {
-        if (forgeConditional.containsKey(modid)) {
-            for (Supplier<ConditionalRecipeData> b : forgeConditional.get(modid)) {
-                if (b != null && b.get() != null) {
-                    b.get().builder.build(consumer, b.get().id);
-                }
-            }
-        }
-    }
-
-    private static void generate(String modid, Consumer<FinishedRecipe> consumer) {
-        if (!map.containsKey(modid)) {
-            ExileLog.get().log(modid + " don't have any recipes need to be built!");
-            return;
-        }
-        for (Supplier<RecipeBuilder> b : map.get(modid)) {
-            if (b != null && b.get() != null) {
-                b.get().save(consumer);
-            }
-        }
-    }
-
 
 }

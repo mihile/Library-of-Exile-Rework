@@ -5,19 +5,18 @@ import com.robertx22.library_of_exile.components.PlayerCapabilities;
 import com.robertx22.library_of_exile.events.base.ExileEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.AddReloadListenerEvent;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
-import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingDamageEvent;
-import net.minecraftforge.event.entity.living.LivingDeathEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStartedEvent;
-import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraftforge.fml.event.IModBusEvent;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.fml.event.IModBusEvent;
 
 import java.util.function.Consumer;
 
@@ -25,11 +24,9 @@ public class ApiForgeEvents {
 
     public static <T extends Event> void registerForgeEvent(Class<T> clazz, Consumer<T> event, EventPriority priority) {
         if (IModBusEvent.class.isAssignableFrom(clazz) || clazz.isAssignableFrom(IModBusEvent.class)) {
-            FMLJavaModLoadingContext.get()
-                    .getModEventBus()
-                    .addListener(priority, event);
+            CommonInit.MOD_BUS.addListener(priority, event);
         } else {
-            MinecraftForge.EVENT_BUS.addListener(priority, event);
+            NeoForge.EVENT_BUS.addListener(priority, event);
         }
     }
 
@@ -39,22 +36,20 @@ public class ApiForgeEvents {
 
     public static void register() {
 
-        registerForgeEvent(LivingAttackEvent.class, event -> {
-            ExileEvents.OnDamageEntity after = ExileEvents.DAMAGE_BEFORE_CALC.callEvents(
+        registerForgeEvent(LivingIncomingDamageEvent.class, event -> {
+            ExileEvents.OnDamageEntity result = ExileEvents.DAMAGE_BEFORE_CALC.callEvents(
                     new ExileEvents.OnDamageEntity(event.getSource(), event.getAmount(), event.getEntity())
             );
-            if (after.canceled) {
+            if (result.canceled) {
                 event.setCanceled(true);
             }
-            // todo is needed? event.setAmount(after.damage);
-        }, EventPriority.HIGHEST);
+        }, EventPriority.HIGH);
 
-
-        registerForgeEvent(LivingDamageEvent.class, event -> {
+        registerForgeEvent(LivingDamageEvent.Pre.class, event -> {
             ExileEvents.OnDamageEntity after = ExileEvents.DAMAGE_AFTER_CALC.callEvents(
-                    new ExileEvents.OnDamageEntity(event.getSource(), event.getAmount(), event.getEntity())
+                    new ExileEvents.OnDamageEntity(event.getSource(), event.getNewDamage(), event.getEntity())
             );
-            event.setAmount(after.damage);
+            event.setNewDamage(after.damage);
         }, EventPriority.LOWEST);
 
 
@@ -64,8 +59,10 @@ public class ApiForgeEvents {
             }
         });
 
-        registerForgeEvent(LivingEvent.LivingTickEvent.class, event -> {
-            LivingEntity entity = event.getEntity();
+        registerForgeEvent(EntityTickEvent.Post.class, event -> {
+            if (!(event.getEntity() instanceof LivingEntity entity)) {
+                return;
+            }
             if (entity.tickCount == 20) {
                 EntityInfoComponent.get(entity).spawnInit(entity);
             }

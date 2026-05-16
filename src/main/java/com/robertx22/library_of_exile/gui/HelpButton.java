@@ -4,26 +4,26 @@ import com.robertx22.library_of_exile.main.Ref;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Tooltip;
+import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
 public class HelpButton extends ImageButton {
 
-    static ResourceLocation ID = new ResourceLocation(Ref.MODID, "textures/gui/spell_help.png");
+    static ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "textures/gui/spell_help.png");
 
     public HelpButton(int x, int y) {
-        super(x, y, 20, 20, 0, 0, 1, ID,
+        super(x, y, 20, 20, new WidgetSprites(ID, ID),
                 action -> {
 
                 });
-
+        setTooltip(Tooltip.create(Component.literal("test button text")));
 
     }
 
     @Override
-    public void render(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
-        setTooltip(Tooltip.create(Component.literal("test button text")));
-        super.render(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
+    public void renderWidget(GuiGraphics pGuiGraphics, int pMouseX, int pMouseY, float pPartialTick) {
+        super.renderWidget(pGuiGraphics, pMouseX, pMouseY, pPartialTick);
     }
 
 

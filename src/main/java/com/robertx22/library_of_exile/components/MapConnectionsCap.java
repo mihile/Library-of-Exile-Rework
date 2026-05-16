@@ -7,20 +7,18 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.capabilities.ICapabilityProvider;
-import net.minecraftforge.common.util.INBTSerializable;
-import net.minecraftforge.common.util.LazyOptional;
+import com.robertx22.library_of_exile.compat.capability.Capability;
+import com.robertx22.library_of_exile.compat.capability.CapabilityManager;
+import com.robertx22.library_of_exile.compat.capability.CapabilityToken;
+import com.robertx22.library_of_exile.compat.capability.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-public class MapConnectionsCap implements ICapabilityProvider, INBTSerializable<CompoundTag> {
+public class MapConnectionsCap implements ICap {
 
     public Level world;
 
-    public static final ResourceLocation RESOURCE = new ResourceLocation(Ref.MODID, "map_connections");
+    public static final ResourceLocation RESOURCE = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "map_connections");
     public static Capability<MapConnectionsCap> INSTANCE = CapabilityManager.get(new CapabilityToken<>() {
     });
 
@@ -30,14 +28,18 @@ public class MapConnectionsCap implements ICapabilityProvider, INBTSerializable<
         this.world = world;
     }
 
+    @Override
+    public String getCapIdForSyncing() {
+        return "map_connections";
+    }
+
     public static MapConnectionsCap get(Level entity) {
         var overworld = entity.getServer().overworld();
-        return overworld.getCapability(INSTANCE).orElse(new MapConnectionsCap(overworld));
+        return new MapConnectionsCap(overworld);
     }
 
     public AllMapConnectionData data = new AllMapConnectionData();
 
-    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == INSTANCE) {
             return supp.cast();

@@ -7,4 +7,5 @@ public class ItemReqSers {
     public static String HAS_NO_ENCHANTS = "has_no_enchants";
     public static String VANILLA_CONDITION = "vanilla_condition";
     public static String IS_DAMAGED = "is_damaged";
+    public static String ITEM_TAG = "item_tag";
 }

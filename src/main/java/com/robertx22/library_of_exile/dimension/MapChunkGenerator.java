@@ -1,6 +1,6 @@
 package com.robertx22.library_of_exile.dimension;
 
-import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.RegistryAccess;
@@ -25,11 +25,10 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.Executor;
 
 public class MapChunkGenerator extends ChunkGenerator {
 
-    public static final Codec<MapChunkGenerator> CODEC = RecordCodecBuilder.create((b) ->
+    public static final MapCodec<MapChunkGenerator> CODEC = RecordCodecBuilder.mapCodec((b) ->
     {
         var group = b.group(
                 FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(x -> x.settings),
@@ -50,7 +49,7 @@ public class MapChunkGenerator extends ChunkGenerator {
     }
 
     @Override
-    protected Codec<? extends ChunkGenerator> codec() {
+    protected MapCodec<? extends ChunkGenerator> codec() {
         return CODEC;
     }
 
@@ -72,7 +71,7 @@ public class MapChunkGenerator extends ChunkGenerator {
 
 
     @Override
-    public CompletableFuture<ChunkAccess> fillFromNoise(Executor pExecutor, Blender pBlender, RandomState pRandom, StructureManager pStructureManager, ChunkAccess pChunk) {
+    public CompletableFuture<ChunkAccess> fillFromNoise(Blender pBlender, RandomState pRandom, StructureManager pStructureManager, ChunkAccess pChunk) {
         //makeBase(pChunk);
         BlockState blockstate = Blocks.BEDROCK.defaultBlockState();
         BlockPos.MutableBlockPos blockpos$mutableblockpos = new BlockPos.MutableBlockPos();

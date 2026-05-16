@@ -20,12 +20,12 @@ public class TileUpdatePacket extends MyPacket<TileUpdatePacket> {
 
     public TileUpdatePacket(BlockEntity be) {
         this.pos = be.getBlockPos();
-        this.nbt = be.saveWithFullMetadata();
+        this.nbt = be.saveWithFullMetadata(be.getLevel().registryAccess());
     }
 
     @Override
     public ResourceLocation getIdentifier() {
-        return new ResourceLocation(Ref.MODID, "givetiledata");
+        return ResourceLocation.fromNamespaceAndPath(Ref.MODID, "givetiledata");
     }
 
     @Override
@@ -46,7 +46,7 @@ public class TileUpdatePacket extends MyPacket<TileUpdatePacket> {
     public void onReceived(ExilePacketContext ctx) {
         Player player = ctx.getPlayer();
         BlockEntity tile = player.level().getBlockEntity(pos);
-        tile.load(nbt);
+        tile.loadWithComponents(nbt, player.registryAccess());
     }
 
     @Override

@@ -1,29 +1,30 @@
 package com.robertx22.library_of_exile.deferred;
 
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import java.util.function.Supplier;
 
+@SuppressWarnings({"rawtypes", "unchecked"})
 public class RegObj<T> {
 
-    public RegObj(RegistryObject<T> obj) {
+    public RegObj(DeferredHolder obj) {
         this.obj = obj;
     }
 
-    private final RegistryObject<T> obj;
+    private final DeferredHolder obj;
 
     //DO NOT CALL THIS BEFORE THE FORGE'S REGISTRY EVENT FOR THIS TYPE HAS BEEN CALLED
     public T get() {
-        return obj.get();
+        return (T) obj.get();
     }
 
-    public RegistryObject<T> getRegistryObject() {
+    public DeferredHolder getRegistryObject() {
         return obj;
     }
 
-    public static <I> RegObj<I> register(String id, Supplier<I> sup, DeferredRegister<I> register) {
-        RegistryObject<I> reg = register.register(id, sup);
+    public static <R, I extends R> RegObj<I> register(String id, Supplier<I> sup, DeferredRegister<R> register) {
+        DeferredHolder<R, I> reg = register.register(id, sup);
         RegObj<I> wrapper = new RegObj<I>(reg);
         return wrapper;
     }

@@ -8,9 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.network.NetworkDirection;
-import net.minecraftforge.network.PacketDistributor;
-import net.minecraftforge.network.simple.SimpleChannel;
+import com.robertx22.library_of_exile.compat.SimpleChannel;
 
 import java.util.HashMap;
 
@@ -28,11 +26,7 @@ public class Packets {
             packet.saveToData(buf);
 
             channels.get(packet.getIdentifier())
-                    .sendTo(
-                            packet,
-                            ((ServerPlayer) player).connection.connection,
-                            NetworkDirection.PLAY_TO_CLIENT
-                    );
+                    .sendTo(packet, (ServerPlayer) player);
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -53,9 +47,10 @@ public class Packets {
     public static <T> void registerClientToServerPacket(SimpleChannel channel, MyPacket<T> packet, int id) {
         channels.put(packet.getIdentifier(), channel);
 
-        channel.registerMessage(
+        channel.registerClientToServerMessage(
                 id,
                 (Class<MyPacket<T>>) packet.getClass(), // todo
+                packet.getIdentifier(),
                 MyPacket::saveToData,
                 packet::loadFromDataUSETHIS,
                 MyPacket::handle
@@ -65,9 +60,10 @@ public class Packets {
     public static <T> void registerServerToClient(SimpleChannel channel, MyPacket<T> packet, int id) {
         channels.put(packet.getIdentifier(), channel);
 
-        channel.registerMessage(
+        channel.registerServerToClientMessage(
                 id,
                 (Class<MyPacket<T>>) packet.getClass(), // todo
+                packet.getIdentifier(),
                 MyPacket::saveToData,
                 packet::loadFromDataUSETHIS,
                 MyPacket::handle
@@ -77,22 +73,25 @@ public class Packets {
     }
 
     public static void sendToTracking(MyPacket msg, BlockPos pos, Level world) {
-        channels.get(msg.getIdentifier())
-                .send(PacketDistributor.TRACKING_CHUNK.with(() -> world.getChunkAt(pos)), msg);
+        if (world.isClientSide || msg == null) {
+            return;
+        }
+        SimpleChannel channel = channels.get(msg.getIdentifier());
+        if (channel != null) {
+            channel.sendToTracking(msg, world, pos);
+        }
     }
 
     public static void sendToTracking(MyPacket msg, Entity en) {
-        if (en.level().isClientSide) {
-
-        } else {
-
-            if (msg == null) {
-                return;
+        if (en.level().isClientSide || msg == null) {
+            return;
+        }
+        SimpleChannel channel = channels.get(msg.getIdentifier());
+        if (channel != null) {
+            channel.sendToTracking(msg, en);
+            if (en instanceof Player p) {
+                sendToClient(p, msg);
             }
-
-            channels.get(msg.getIdentifier())
-                    .send(PacketDistributor.TRACKING_ENTITY.with(() -> en), msg);
-
         }
     }
 

@@ -18,7 +18,7 @@ import com.robertx22.orbs_of_crafting.register.Modifications;
 import com.robertx22.orbs_of_crafting.register.OrbEdits;
 import com.robertx22.orbs_of_crafting.register.Orbs;
 import com.robertx22.orbs_of_crafting.register.Requirements;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
 
 import java.util.Arrays;
 import java.util.List;

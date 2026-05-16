@@ -8,8 +8,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.entity.player.PlayerInteractEvent;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 import java.util.HashMap;
 
@@ -38,7 +38,7 @@ public class IdentifiableItems {
                 ItemStack stack = event.getItemStack();
 
                 if (event.getEntity() instanceof ServerPlayer p) {
-                    var id = ForgeRegistries.ITEMS.getKey(stack.getItem());
+                    var id = BuiltInRegistries.ITEM.getKey(stack.getItem());
 
                     if (map.containsKey(id)) {
                         var config = map.get(id);

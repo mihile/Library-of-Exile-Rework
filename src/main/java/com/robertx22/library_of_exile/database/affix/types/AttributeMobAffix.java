@@ -3,9 +3,11 @@ package com.robertx22.library_of_exile.database.affix.types;
 import com.robertx22.library_of_exile.database.affix.apply_strat.ApplyStrategy;
 import com.robertx22.library_of_exile.database.affix.apply_strat.AttributeApplyStrategy;
 import com.robertx22.library_of_exile.database.affix.base.AffixTranslation;
+import com.robertx22.library_of_exile.main.Ref;
 import com.robertx22.library_of_exile.util.LazyClass;
 import com.robertx22.library_of_exile.util.LazyStaticContainer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
@@ -17,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -30,8 +33,8 @@ public class AttributeMobAffix extends ExileMobAffix {
                               AttributeModifier.Operation operation,
                               AffixNumberRange number_range) {
 
-        public static Data of(Attribute attribute, UUID uuid, AttributeModifier.Operation op, AffixNumberRange num) {
-            return new Data(BuiltInRegistries.ATTRIBUTE.getKey(attribute).toString(), uuid.toString(), op, num);
+        public static Data of(Holder<Attribute> attribute, UUID uuid, AttributeModifier.Operation op, AffixNumberRange num) {
+            return new Data(BuiltInRegistries.ATTRIBUTE.getKey(attribute.value()).toString(), uuid.toString(), op, num);
         }
     }
 
@@ -40,11 +43,11 @@ public class AttributeMobAffix extends ExileMobAffix {
 
     public static class Lazy {
         public transient LazyClass<UUID> lazyUUID;
-        public transient LazyClass<Attribute> lazyAttribute;
+        public transient LazyClass<Holder<Attribute>> lazyAttribute;
 
         public Lazy(AttributeMobAffix affix) {
             lazyUUID = new LazyClass<>(() -> UUID.fromString(affix.data.uuid));
-            lazyAttribute = new LazyClass<>(() -> BuiltInRegistries.ATTRIBUTE.get(new ResourceLocation(affix.data.attribute_id)));
+            lazyAttribute = new LazyClass<>(() -> BuiltInRegistries.ATTRIBUTE.getHolder(ResourceLocation.parse(affix.data.attribute_id)).orElseThrow());
         }
     }
 
@@ -64,8 +67,7 @@ public class AttributeMobAffix extends ExileMobAffix {
     public AttributeModifier getModifier(int perc) {
         var num = data.number_range.getNumber(perc);
         AttributeModifier mod = new AttributeModifier(
-                LAZY.get(this).lazyUUID.get(),
-                data.attribute_id,
+                ResourceLocation.fromNamespaceAndPath(Ref.MODID, "mob_affix/" + data.uuid),
                 num,
                 data.operation
         );
@@ -77,8 +79,8 @@ public class AttributeMobAffix extends ExileMobAffix {
 
         AttributeInstance atri = en.getAttribute(LAZY.get(this).lazyAttribute.get());
         if (atri != null) {
-            if (atri.hasModifier(mod)) {
-                atri.removeModifier(mod);
+            if (atri.hasModifier(mod.id())) {
+                atri.removeModifier(mod.id());
             }
             atri.addPermanentModifier(mod);
         }
@@ -88,8 +90,8 @@ public class AttributeMobAffix extends ExileMobAffix {
         var mod = getModifier(0);
         AttributeInstance atri = en.getAttribute(LAZY.get(this).lazyAttribute.get());
         if (atri != null) {
-            if (atri.hasModifier(mod)) {
-                atri.removeModifier(mod);
+            if (atri.hasModifier(mod.id())) {
+                atri.removeModifier(mod.id());
             }
         }
     }
@@ -114,18 +116,18 @@ public class AttributeMobAffix extends ExileMobAffix {
 
 
     // copied from itemstack, hopefully better code exists in future versions
-    public static MutableComponent getTooltip(Attribute a, AttributeModifier mod) {
+    public static MutableComponent getTooltip(Holder<Attribute> a, AttributeModifier mod) {
 
-        HashMap<Attribute, AttributeModifier> multimap = new HashMap();
+        HashMap<Holder<Attribute>, AttributeModifier> multimap = new HashMap();
         multimap.put(a, mod);
 
-        for (Map.Entry<Attribute, AttributeModifier> entry : multimap.entrySet()) {
+        for (Map.Entry<Holder<Attribute>, AttributeModifier> entry : multimap.entrySet()) {
             AttributeModifier attributemodifier = entry.getValue();
-            double d0 = attributemodifier.getAmount();
+            double d0 = attributemodifier.amount();
             boolean flag = false;
 
             double d1;
-            if (attributemodifier.getOperation() != AttributeModifier.Operation.MULTIPLY_BASE && attributemodifier.getOperation() != AttributeModifier.Operation.MULTIPLY_TOTAL) {
+            if (attributemodifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_BASE && attributemodifier.operation() != AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) {
                 if (entry.getKey().equals(Attributes.KNOCKBACK_RESISTANCE)) {
                     d1 = d0 * 10.0D;
                 } else {
@@ -136,12 +138,12 @@ public class AttributeMobAffix extends ExileMobAffix {
             }
 
             if (flag) {
-                return CommonComponents.space().append(Component.translatable("attribute.modifier.equals." + attributemodifier.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId()))).withStyle(ChatFormatting.DARK_GREEN);
+                return CommonComponents.space().append(Component.translatable("attribute.modifier.equals." + attributemodifier.operation().id(), ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().value().getDescriptionId()))).withStyle(ChatFormatting.DARK_GREEN);
             } else if (d0 > 0.0D) {
-                return Component.translatable("attribute.modifier.plus." + attributemodifier.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId())).withStyle(ChatFormatting.BLUE);
+                return Component.translatable("attribute.modifier.plus." + attributemodifier.operation().id(), ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().value().getDescriptionId())).withStyle(ChatFormatting.BLUE);
             } else if (d0 < 0.0D) {
                 d1 *= -1.0D;
-                return Component.translatable("attribute.modifier.take." + attributemodifier.getOperation().toValue(), ItemStack.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().getDescriptionId())).withStyle(ChatFormatting.RED);
+                return Component.translatable("attribute.modifier.take." + attributemodifier.operation().id(), ItemAttributeModifiers.ATTRIBUTE_MODIFIER_FORMAT.format(d1), Component.translatable(entry.getKey().value().getDescriptionId())).withStyle(ChatFormatting.RED);
             }
         }
 

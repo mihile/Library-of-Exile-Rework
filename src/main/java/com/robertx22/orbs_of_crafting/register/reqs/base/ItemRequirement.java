@@ -26,6 +26,14 @@ public abstract class ItemRequirement implements JsonExileRegistry<ItemRequireme
 
     public int weight = 1000;
 
+    static {
+        CustomSerializers.ITEM_REQ.register(new HasNoEnchantsReq(""));
+        CustomSerializers.ITEM_REQ.register(new com.robertx22.orbs_of_crafting.register.reqs.IsSingleStack(""));
+        CustomSerializers.ITEM_REQ.register(new com.robertx22.orbs_of_crafting.register.reqs.IsDamagedReq(""));
+        CustomSerializers.ITEM_REQ.register(new com.robertx22.orbs_of_crafting.register.reqs.IsArmorReq(""));
+        CustomSerializers.ITEM_REQ.register(new com.robertx22.orbs_of_crafting.register.reqs.ItemTagRequirement("", "", ""));
+        CustomSerializers.ITEM_REQ.register(new com.robertx22.orbs_of_crafting.register.reqs.vanilla.VanillaRequirement("", "", null));
+    }
 
     public ItemRequirement(String serializer, String id) {
         this.serializer = serializer;

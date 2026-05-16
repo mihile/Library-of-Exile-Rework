@@ -17,8 +17,17 @@ import java.util.List;
 public class ItemStackMixin { // copied from TooltipCallback fabric event
 
     /// todo is this needed
-    @Inject(method = {"getTooltipLines"}, at = {@At("RETURN")})
-    private void getTooltip(Player entity, TooltipFlag tooltipContext, CallbackInfoReturnable<List<Component>> list) {
+    @Inject(method = {"getTooltipLines"}, at = {@At("RETURN")}, remap = false, require = 0)
+    private void getTooltip(net.minecraft.world.item.Item.TooltipContext context, Player entity, TooltipFlag tooltipContext, CallbackInfoReturnable<List<Component>> list) {
+        getTooltipInternal(entity, tooltipContext, list);
+    }
+
+    @Inject(method = {"m_306233_"}, at = {@At("RETURN")}, remap = false, require = 0)
+    private void getTooltipObf(net.minecraft.world.item.Item.TooltipContext context, Player entity, TooltipFlag tooltipContext, CallbackInfoReturnable<List<Component>> list) {
+        getTooltipInternal(entity, tooltipContext, list);
+    }
+
+    private void getTooltipInternal(Player entity, TooltipFlag tooltipContext, CallbackInfoReturnable<List<Component>> list) {
         try {
             ItemStack stack = (ItemStack) (Object) this;
             OrbTooltips.callMethod(stack, entity, tooltipContext, list);

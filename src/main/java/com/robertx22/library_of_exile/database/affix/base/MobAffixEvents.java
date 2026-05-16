@@ -3,7 +3,7 @@ package com.robertx22.library_of_exile.database.affix.base;
 import com.robertx22.library_of_exile.events.base.ExileEvents;
 import com.robertx22.library_of_exile.main.ApiForgeEvents;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 public class MobAffixEvents {
 
@@ -11,10 +11,12 @@ public class MobAffixEvents {
 
         // mob on spawn affix should be enough like this
         // player affixes need more work, i'll leave that for later
-        ApiForgeEvents.registerForgeEvent(LivingEvent.LivingTickEvent.class, event ->
+        ApiForgeEvents.registerForgeEvent(EntityTickEvent.Post.class, event ->
         {
             try {
-                LivingEntity en = event.getEntity();
+                if (!(event.getEntity() instanceof LivingEntity en)) {
+                    return;
+                }
                 if (en.level().isClientSide) {
                     return;
                 }

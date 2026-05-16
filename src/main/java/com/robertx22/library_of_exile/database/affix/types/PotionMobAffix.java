@@ -7,13 +7,13 @@ import com.robertx22.library_of_exile.localization.ExileTranslation;
 import com.robertx22.library_of_exile.localization.TranslationBuilder;
 import com.robertx22.library_of_exile.localization.TranslationType;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraftforge.registries.ForgeRegistries;
 
 public class PotionMobAffix extends ExileMobAffix {
 
@@ -44,8 +44,8 @@ public class PotionMobAffix extends ExileMobAffix {
         }
 
 
-        public MobEffect getEffect() {
-            return ForgeRegistries.MOB_EFFECTS.getValue(new ResourceLocation(status_effect_id));
+        public Holder<MobEffect> getEffect() {
+            return BuiltInRegistries.MOB_EFFECT.getHolder(ResourceLocation.parse(status_effect_id)).orElseThrow();
         }
     }
 
@@ -88,7 +88,7 @@ public class PotionMobAffix extends ExileMobAffix {
     @Override
     public MutableComponent getParamName(int perc) {
         int sec = (int) (data.duration_ticks.getInt(perc) / 20);
-        return getTranslation(TranslationType.NAME).getTranslatedName(data.getEffect().getDisplayName(), data.amplifer.getInt(perc), sec, data.apply_every_x_seconds)
+        return getTranslation(TranslationType.NAME).getTranslatedName(data.getEffect().value().getDisplayName(), data.amplifer.getInt(perc), sec, data.apply_every_x_seconds)
                 .withStyle(ChatFormatting.GREEN);
     }
 

@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.event.ItemStackedOnOtherEvent;
+import net.neoforged.neoforge.event.ItemStackedOnOtherEvent;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -68,8 +68,14 @@ public class OnClick {
 
                             craftedStack.shrink(1); // seems the currency creates a copy of a new item, so we delete the old one
                             currency.shrink(1);
-                            // PlayerUtils.giveItem(result, player);
-                            slot.set(result.stack.copy());
+                            
+                            if (currency.isEmpty()) {
+                                slot.set(result.stack.copy());
+                            } else {
+                                if (!player.getInventory().add(result.stack.copy())) {
+                                    player.drop(result.stack.copy(), false);
+                                }
+                            }
 
                             if (result.outcome == ItemModification.OutcomeType.BAD) {
                                 SoundUtils.playSound(player.level(), player.blockPosition(), SoundEvents.GLASS_BREAK, 1, 1);
@@ -91,6 +97,7 @@ public class OnClick {
             }
         });
 
+        /*
         ApiForgeEvents.registerForgeEvent(ItemStackedOnOtherEvent.class, x -> {
             Player player = x.getPlayer();
 
@@ -101,12 +108,19 @@ public class OnClick {
                 // return;
             }
 
-            ItemStack currency = x.getStackedOnItem();
-            ItemStack craftedStack = x.getCarriedItem();
+            // DIRECTION FIX: 
+            // Carried = The item being held by mouse (should be the ORB/Currency)
+            // StackedOn = The item in the slot (should be the TOOL/Target)
+            ItemStack currency = x.getCarriedItem();
+            ItemStack target = x.getStackedOnItem();
 
+            if (currency.isEmpty() || target.isEmpty()) return;
+
+            var optCurrency = ExileCurrency.get(currency);
+            if (optCurrency.isEmpty()) return; // Only proceed if we are holding a currency
 
             for (ClickFeature click : CLICKS) {
-                var result = click.tryApply(player, craftedStack, currency, x.getSlot());
+                var result = click.tryApply(player, target, currency, x.getSlot());
 
                 if (result.doDing) {
                     SoundUtils.ding(player.level(), player.blockPosition());
@@ -121,6 +135,7 @@ public class OnClick {
 
 
         });
+        */
 
     }
 }

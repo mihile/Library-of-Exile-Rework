@@ -27,7 +27,7 @@ import java.util.Locale;
 import java.util.UUID;
 
 public abstract class ExileMobAffix implements JsonExileRegistry<ExileMobAffix>, GsonCustomSer<ExileMobAffix>, ITranslated {
-    public static AttributeMobAffix SERIALIZER = new AttributeMobAffix(Affects.MOB, "", 0, AttributeMobAffix.Data.of(Attributes.ARMOR, UUID.randomUUID(), AttributeModifier.Operation.ADDITION, new AffixNumberRange(1, 1)), AffixTranslation.ofAttribute(Ref.MODID));
+    public static AttributeMobAffix SERIALIZER = new AttributeMobAffix(Affects.MOB, "", 0, AttributeMobAffix.Data.of(Attributes.ARMOR, UUID.randomUUID(), AttributeModifier.Operation.ADD_VALUE, new AffixNumberRange(1, 1)), AffixTranslation.ofAttribute(Ref.MODID));
 
     public ExileMobAffix(String serializer, Affects affects, String id, int weight, AffixTranslation translation) {
         this.affects = affects;

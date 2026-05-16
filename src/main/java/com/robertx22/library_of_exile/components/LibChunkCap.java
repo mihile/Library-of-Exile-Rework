@@ -6,23 +6,31 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraftforge.common.capabilities.Capability;
-import net.minecraftforge.common.capabilities.CapabilityManager;
-import net.minecraftforge.common.capabilities.CapabilityToken;
-import net.minecraftforge.common.util.LazyOptional;
+import com.robertx22.library_of_exile.compat.capability.Capability;
+import com.robertx22.library_of_exile.compat.capability.CapabilityManager;
+import com.robertx22.library_of_exile.compat.capability.CapabilityToken;
+import com.robertx22.library_of_exile.compat.capability.LazyOptional;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class LibChunkCap implements ICap {
 
 
-    public static final ResourceLocation RESOURCE = new ResourceLocation(Ref.MODID, "chunk_data");
+    public static final ResourceLocation RESOURCE = ResourceLocation.fromNamespaceAndPath(Ref.MODID, "chunk_data");
     public static Capability<LibChunkCap> INSTANCE = CapabilityManager.get(new CapabilityToken<>() {
     });
 
+    public static LibChunkCap get(LevelChunk chunk) {
+        return chunk.getData(com.robertx22.library_of_exile.main.ExileLibEntries.CHUNK_DATA.get()).init(chunk);
+    }
+
+    public LibChunkCap init(LevelChunk chunk) {
+        this.chunk = chunk;
+        return this;
+    }
+
     transient final LazyOptional<LibChunkCap> supp = LazyOptional.of(() -> this);
 
-    @Override
     public @NotNull <T> LazyOptional<T> getCapability(@NotNull Capability<T> cap, @Nullable Direction side) {
         if (cap == INSTANCE) {
             return supp.cast();
@@ -35,6 +43,9 @@ public class LibChunkCap implements ICap {
     transient LevelChunk chunk;
 
     public MapChunkData mapGenData = new MapChunkData();
+
+    public LibChunkCap() {
+    }
 
     public LibChunkCap(LevelChunk chunk) {
         this.chunk = chunk;

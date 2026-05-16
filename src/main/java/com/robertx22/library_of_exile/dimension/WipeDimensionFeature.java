@@ -2,7 +2,7 @@ package com.robertx22.library_of_exile.dimension;
 
 import com.robertx22.library_of_exile.main.ExileLog;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.fml.loading.FMLPaths;
+import net.neoforged.fml.loading.FMLPaths;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.IOFileFilter;
 

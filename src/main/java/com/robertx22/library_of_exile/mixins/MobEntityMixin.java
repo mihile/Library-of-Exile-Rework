@@ -16,9 +16,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Mob.class)
 public class MobEntityMixin {
 
-    @Inject(method = "finalizeSpawn", at = @At("HEAD"))
-    private void hook(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CompoundTag pDataTag, CallbackInfoReturnable<SpawnGroupData> cir) {
+    @Inject(method = "finalizeSpawn", at = @At("HEAD"), remap = false, require = 0)
+    private void hook(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CallbackInfoReturnable<SpawnGroupData> cir) {
+        hookInternal(pReason);
+    }
 
+    @Inject(method = "m_6518_", at = @At("HEAD"), remap = false, require = 0)
+    private void hookObf(ServerLevelAccessor pLevel, DifficultyInstance pDifficulty, MobSpawnType pReason, SpawnGroupData pSpawnData, CallbackInfoReturnable<SpawnGroupData> cir) {
+        hookInternal(pReason);
+    }
+
+    private void hookInternal(MobSpawnType pReason) {
         try {
             LivingEntity en = (LivingEntity) (Object) this;
             EntityInfoComponent.IEntityInfo info = EntityInfoComponent.get(en);

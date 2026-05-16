@@ -3,7 +3,7 @@ package com.robertx22.library_of_exile.database.mob_list;
 import com.robertx22.library_of_exile.registry.IWeighted;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class MobEntry implements IWeighted {
 
@@ -12,11 +12,11 @@ public class MobEntry implements IWeighted {
 
     public MobEntry(int weight, EntityType mob) {
         this.weight = weight;
-        this.mob_id = ForgeRegistries.ENTITY_TYPES.getKey(mob).toString();
+        this.mob_id = BuiltInRegistries.ENTITY_TYPE.getKey(mob).toString();
     }
 
     public EntityType getType() {
-        return ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(mob_id));
+        return BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse(mob_id));
     }
 
     @Override

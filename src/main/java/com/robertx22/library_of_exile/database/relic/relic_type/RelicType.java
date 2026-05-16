@@ -10,7 +10,7 @@ import com.robertx22.library_of_exile.registry.JsonExileRegistry;
 import com.robertx22.library_of_exile.util.TranslateInfo;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class RelicType implements ITranslated, IAutoGson<RelicType>, JsonExileRegistry<RelicType> {
     public static EmptyRelicType SERIALIZER = new EmptyRelicType("empty");
@@ -34,7 +34,7 @@ public class RelicType implements ITranslated, IAutoGson<RelicType>, JsonExileRe
 
 
     public Item getItem() {
-        return ForgeRegistries.ITEMS.getValue(new ResourceLocation(item_id));
+        return BuiltInRegistries.ITEM.get(ResourceLocation.parse(item_id));
     }
 
     @Override
