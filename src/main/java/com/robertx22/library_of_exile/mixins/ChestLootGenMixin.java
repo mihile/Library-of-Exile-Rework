@@ -37,16 +37,6 @@ public abstract class ChestLootGenMixin {
         }
     }
 
-    @Inject(method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;", at = @At(value = "HEAD"), remap = false, require = 0)
-    public void onLootGenDebug(LootParams params, CallbackInfoReturnable<List<ItemStack>> ci) {
-        System.out.println("ChestLootGenMixin: getRandomItems(LootParams) HEAD called!");
-    }
-
-    @Inject(method = "m_230922_", at = @At(value = "HEAD"), remap = false, require = 0)
-    public void onLootGenDebugObf(LootParams params, CallbackInfoReturnable<List<ItemStack>> ci) {
-        System.out.println("ChestLootGenMixin: getRandomItems(LootParams) HEAD called!");
-    }
-
     @Inject(method = "getRandomItems(Lnet/minecraft/world/level/storage/loot/LootParams;)Lit/unimi/dsi/fastutil/objects/ObjectArrayList;", at = @At(value = "TAIL"), remap = false, require = 0)
     public void onLootGen(LootParams params, CallbackInfoReturnable<List<ItemStack>> ci) {
         onLootGenTailInternal(params, ci);

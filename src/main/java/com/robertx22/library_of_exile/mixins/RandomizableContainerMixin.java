@@ -11,10 +11,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(RandomizableContainerBlockEntity.class)
 public abstract class RandomizableContainerMixin {
 
-    static {
-        System.out.println("DEBUG: RandomizableContainerMixin class loaded!");
-    }
-
     @Inject(method = "unpackLootTable", at = @At(value = "TAIL"), remap = false, require = 0)
     public void onUnpackLootTable(Player pPlayer, CallbackInfo ci) {
         onUnpackLootTableInternal(pPlayer, ci);
