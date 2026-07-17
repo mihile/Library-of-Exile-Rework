@@ -25,32 +25,40 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicReference;
 
 public class MapChunkGenerator extends ChunkGenerator {
 
-    public static final MapCodec<MapChunkGenerator> CODEC = RecordCodecBuilder.mapCodec((b) ->
-    {
-        var group = b.group(
-                FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(x -> x.settings),
-                ExtraCodecs.NON_EMPTY_STRING.fieldOf("map_id").forGetter(x -> x.mapId)
-        );
+    public static MapCodec<MapChunkGenerator> createCodec() {
+        AtomicReference<MapCodec<MapChunkGenerator>> codec = new AtomicReference<>();
+        codec.set(RecordCodecBuilder.mapCodec((b) ->
+        {
+            var group = b.group(
+                    FlatLevelGeneratorSettings.CODEC.fieldOf("settings").forGetter(x -> x.settings),
+                    ExtraCodecs.NON_EMPTY_STRING.fieldOf("map_id").forGetter(x -> x.mapId)
+            );
 
-        return group.apply(b, b.stable((x, y) -> new MapChunkGenerator(x, y)));
-    });
+            return group.apply(b, b.stable((x, y) -> new MapChunkGenerator(x, y, codec.get())));
+        }));
+        return codec.get();
+    }
 
     public final FlatLevelGeneratorSettings settings;
 
     public String mapId;
 
-    public MapChunkGenerator(FlatLevelGeneratorSettings set, String mapid) {
+    private final MapCodec<MapChunkGenerator> codec;
+
+    private MapChunkGenerator(FlatLevelGeneratorSettings set, String mapid, MapCodec<MapChunkGenerator> codec) {
         super(new FixedBiomeSource(set.getBiome()));
         this.settings = set;
         this.mapId = mapid;
+        this.codec = codec;
     }
 
     @Override
     protected MapCodec<? extends ChunkGenerator> codec() {
-        return CODEC;
+        return codec;
     }
 
     @Override

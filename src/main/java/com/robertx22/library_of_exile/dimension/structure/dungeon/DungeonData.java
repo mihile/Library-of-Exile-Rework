@@ -37,7 +37,7 @@ public class DungeonData {
         return true;
     }
 
-    public List<DungeonRoom> getRooms() {
+    public synchronized List<DungeonRoom> getRooms() {
         if (rooms.isEmpty()) {
             addRooms(RoomType.ENTRANCE, entrances);
             addRooms(RoomType.FOUR_WAY, four_ways);

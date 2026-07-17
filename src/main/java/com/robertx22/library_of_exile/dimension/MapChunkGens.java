@@ -25,7 +25,8 @@ public class MapChunkGens {
 
         DEF.register(bus);
         
-        DeferredHolder CHUNK_GEN = DEF.register(id.getPath(), () -> MapChunkGenerator.CODEC);
+        MapCodec<MapChunkGenerator> codec = MapChunkGenerator.createCodec();
+        DeferredHolder CHUNK_GEN = DEF.register(id.getPath(), () -> codec);
 
         MapGenEvents.MAP_CHUNK_GEN.register(e);
 
